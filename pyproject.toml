@@ -5,8 +5,13 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "opencv-python>=5.1.0.95",
     "ultralytics",
 ]
+
+[[tool.uv.index]]
+url = "https://mirror.nju.edu.cn/pypi/web/simple"
+default = true
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
