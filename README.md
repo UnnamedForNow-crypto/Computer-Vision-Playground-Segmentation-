@@ -1,4 +1,4 @@
-# Vision Reveal Lab
+# SegVision-Lab
 
 Exploring computer vision through live webcam segmentation with Python, OpenCV and Ultralytics. This is a learning experiment focused on understanding the differences between YOLO, SAM and FastSAM.
 
