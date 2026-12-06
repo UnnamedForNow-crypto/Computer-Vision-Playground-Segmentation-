@@ -1,0 +1,20 @@
+[project]
+name = "modules-ai"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "ultralytics",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://pytorch.org"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
