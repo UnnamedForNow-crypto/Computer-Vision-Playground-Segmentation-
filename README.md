@@ -1,74 +1,79 @@
 # Vision Reveal Lab
 
-A small learning project exploring computer vision models through progressive webcam reveals. I discovered this effect as a practical way to understand segmentation, compare approaches and experiment with OpenCV — not as a production system.
+Exploring computer vision through live webcam segmentation with Python, OpenCV and Ultralytics. This is a learning experiment focused on understanding the differences between YOLO, SAM and FastSAM.
 
-![Progressive reveal timeline](assets/reveal.svg)
+## YOLO — Instance Segmentation
 
-## Approaches
+YOLO detects objects belonging to its trained classes and predicts a pixel-level mask for each instance. With tracking enabled, objects also receive IDs across frames.
 
-### YOLO — Instance segmentation
-![YOLO visual explanation](assets/yolo.svg)
+![YOLO outputs](assets/yolo.png)
 
-### SAM / FastSAM — Class-agnostic segmentation
-![SAM visual explanation](assets/sam.svg)
+**Displayed:** bounding boxes, class names, confidence scores, tracking IDs and masks.
 
-### Mask2Former — Panoptic segmentation
-![Mask2Former visual explanation](assets/mask2former.svg)
+[Segmentation documentation](https://docs.ultralytics.com/tasks/segment/) · [Tracking documentation](https://docs.ultralytics.com/modes/track/)
 
-*Illustrations explain the methods; they are not measured model outputs.*
+## SAM 2.1 — Segment Anything
 
-| Model | What it segments | Class names | Relative compute |
+SAM generates masks from spatial prompts or automatically proposes regions. It does not need to assign semantic class names. This demo uses automatic mask generation on webcam frames.
+
+![SAM workflow](assets/sam.png)
+
+[Official SAM 2 documentation](https://docs.ultralytics.com/models/sam-2/)
+
+## FastSAM — Fast Segment Anything
+
+FastSAM uses a YOLO-based instance segmentation architecture to propose regions, with optional prompt-based selection. The webcam demo uses everything mode to display candidate masks without semantic labels.
+
+![FastSAM workflow](assets/fastsam.png)
+
+[Official FastSAM documentation](https://docs.ultralytics.com/models/fast-sam/)
+
+## Comparison
+
+| Feature | YOLO26n-seg | SAM 2.1 tiny | FastSAM-s |
 |---|---|---|---|
-| YOLO26n-seg | Known object instances | Yes | Lower |
-| FastSAM-s | Candidate regions | No | Lower |
-| SAM 2.1 tiny | Candidate regions | No | Higher |
-| Mask2Former Swin-T | Object instances + background regions | Yes | Higher |
+| Instance masks | Yes | Yes | Yes |
+| Semantic class names | Yes | No | No |
+| Detection boxes | Yes | Mask-derived | Yes |
+| Object confidence | Class confidence | Mask quality estimates | Proposal confidence |
+| Tracking IDs in this demo | Yes | No | No |
+| Prompt-based mask selection | No | Yes | Yes |
+| Checkpoint | `yolo26n-seg.pt` | `sam2.1_t.pt` | `FastSAM-s.pt` |
 
-Coverage and speed depend on the scene, checkpoint and hardware. No model guarantees perfect segmentation.
+*Images are official examples from Ultralytics documentation, linked above; they are not outputs of this repository. Model coverage and speed depend on the scene and hardware.*
 
-## How to run
+## Getting started
 
-Linux • Python 3.13 • [uv](https://docs.astral.sh/uv/) • webcam • desktop OpenCV GUI
+Requirements: Python, [uv](https://docs.astral.sh/uv/), OpenCV, a webcam and a graphical desktop.
 
 ```bash
-make install
+git clone https://github.com/UnnamedForNow-crypto/vision-reveal-lab.git
+cd vision-reveal-lab
+uv sync
 make run
 ```
 
-Choose a model from the interactive menu, or launch it directly:
+Select YOLO, SAM or FastSAM, or run a script directly:
 
 ```bash
-make yolo
-make fastsam
-make sam
-make mask2former
+uv run python src/from_YOLO.py
+uv run python src/from_SAM.py
+uv run python src/from_FASTSAM.py
 ```
 
-- **R** — replay the reveal.
-- **Q** — quit.
-- The first reveal starts after inference; the screen stays black until then.
-- The reveal uses a matching webcam snapshot for the first two groups, then resumes displaying live results. Mask2Former reveals the whole live frame at the final stage.
-- The models download on first use. Existing Ultralytics checkpoints can also be placed in `models/`.
+Place the three checkpoints in `models/` if they are not already available. Press **Q** to close the webcam window.
 
-The default dependency setup uses CPU PyTorch to avoid unnecessary CUDA packages. GPU users can choose the appropriate PyTorch index for their hardware before syncing. Frame rates vary; threading keeps display responsive but does not accelerate inference.
-
-## Structure
+## Project structure
 
 ```text
 vision-reveal-lab/
-├── assets/                 # Visual explanations
-├── models/                 # Optional local checkpoints
+├── assets/
+├── models/
 ├── src/
 │   ├── from_YOLO.py
-│   ├── from_FASTSAM.py
 │   ├── from_SAM.py
-│   ├── from_Mask2Former.py
-│   └── reveal.py           # Camera, mask grouping and timing
+│   └── from_FASTSAM.py
 ├── Makefile
 ├── pyproject.toml
 └── README.md
 ```
-
-## References
-
-[YOLO](https://github.com/ultralytics/ultralytics) · [FastSAM](https://github.com/CASIA-IVA-Lab/FastSAM) · [SAM 2](https://github.com/facebookresearch/sam2) · [Mask2Former](https://github.com/facebookresearch/Mask2Former)
