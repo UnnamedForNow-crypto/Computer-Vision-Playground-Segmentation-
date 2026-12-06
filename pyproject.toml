@@ -23,3 +23,5 @@ torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
 torchaudio = { index = "pytorch-cpu" }
 
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
