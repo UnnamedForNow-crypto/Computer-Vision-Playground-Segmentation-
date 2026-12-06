@@ -1,21 +1,37 @@
-"""Explore prompt-free automatic mask generation with SAM 2.1."""
+"""Explore automatic mask generation using SAM 2.1."""
 
-from pathlib import Path
-
+import cv2
 from ultralytics import SAM
-
-from reveal import run_reveal, ultralytics_masks
 
 
 def main():
-    checkpoint = Path("models/sam2.1_t.pt")
-    model = SAM(str(checkpoint) if checkpoint.exists() else checkpoint.name)
+    model = SAM("models/sam2.1_t.pt")
+    cap = cv2.VideoCapture(0)
 
-    def segment(frame):
-        result = model.predict(frame, verbose=False)[0]
-        return ultralytics_masks(result, frame.shape[:2])
+    while cap.isOpened():
+        ret, frame = cap.read()
+        if not ret:
+            break
 
-    run_reveal(segment, "SAM 2.1")
+        results = model.predict(
+            source=frame,
+            verbose=False
+        )
+
+        annotated = results[0].plot(
+            boxes=False,
+            masks=True,
+            labels=False,
+            conf=False
+        )
+
+        cv2.imshow("SAM 2.1 - Everything Mode", annotated)
+
+        if cv2.waitKey(1) & 0xFF == ord("q"):
+            break
+
+    cap.release()
+    cv2.destroyAllWindows()
 
 
 if __name__ == "__main__":
