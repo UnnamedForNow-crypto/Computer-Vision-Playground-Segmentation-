@@ -1,29 +1,28 @@
 [project]
-name = "modules-ai"
+name = "vision-reveal-lab"
 version = "0.1.0"
-description = "Add your description here"
+description = "Learning computer vision through progressive segmentation reveals."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.13,<3.14"
 dependencies = [
-    "opencv-python>=5.1.0.95",
-    "scipy>=1.18.1",
-    "transformers>=5.26.0",
+    "numpy",
+    "opencv-python",
+    "pillow",
+    "scipy",
+    "torch",
+    "torchvision",
+    "transformers",
     "ultralytics",
 ]
 
-[[tool.uv.index]]
-url = "https://mirror.nju.edu.cn/pypi/web/simple"
-default = true
+[tool.uv]
+environments = ["sys_platform == 'linux'"]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
-url = "https://pytorch.org"
+url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
-torchaudio = { index = "pytorch-cpu" }
-
-[tool.uv]
-environments = ["sys_platform == 'linux'"]
